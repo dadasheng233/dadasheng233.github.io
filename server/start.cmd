@@ -18,5 +18,5 @@ if not exist "%JAVA_HOME%\bin\java.exe" (
 )
 
 echo Using JAVA_HOME=%JAVA_HOME%
-echo Starting backend on http://127.0.0.1:8080 ...
+echo Starting backend on http://127.0.0.1:8081 ...
 call mvn -q spring-boot:run

@@ -6,7 +6,7 @@
 
   const meta = document.querySelector('meta[name="blog-api"]');
   const configured = meta && meta.content ? meta.content.trim() : '';
-  const API = configured || (location.port === '4200' ? 'http://127.0.0.1:8080' : '');
+  const API = configured || (location.port === '4200' ? 'http://127.0.0.1:8081' : '');
 
   const state = { user: null, ready: false };
   const listeners = new Set();
@@ -14,7 +14,10 @@
   const ready = new Promise((resolve) => { resolveReady = resolve; });
 
   async function api(path, options = {}) {
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
+    const headers = isForm
+      ? { ...(options.headers || {}) }
+      : { 'Content-Type': 'application/json', ...(options.headers || {}) };
     const response = await fetch(API + path, {
       credentials: 'include',
       ...options,

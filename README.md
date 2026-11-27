@@ -274,14 +274,14 @@ npm run build
 npm run server
 ```
 
-打开 `http://127.0.0.1:8080`（后端会同时托管生成好的 `public/` 和 `/api/**`）。
+打开 `http://127.0.0.1:8081`（后端会同时托管生成好的 `public/` 和 `/api/**`）。
 
 - 默认管理员：`admin` / `wanfeng-408`，首次启动自动创建，部署前请改 `BLOG_ADMIN_PASSWORD`
 - 第一次启动自动导入 20 道 408 示例题
 - 导航栏「登录」可以注册 / 登录；登录后单词本和数据结构诊断的进度会同步到服务器
 - 导航栏「408」进入练习页：题库、错题本、正确率统计
-- 管理员登录后打开 `/admin.html`：写文章、一键构建、导入 408 题库
-- 数据默认存在 `server/data/blog.mv.db`（H2），也可以切 MySQL
+- 管理员登录后打开 `/admin.html`：网页写文章（工具条、实时预览、截图粘贴上传）、一键构建、导入 408 题库
+- 数据默认存在 `server/data/blog-admin.mv.db`（H2），也可以切 MySQL
 
 完整的启动方式、接口表、题库 JSON 格式、部署注意事项都在 **[server/README.md](server/README.md)**。
 

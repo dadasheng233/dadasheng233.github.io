@@ -7,7 +7,7 @@ Spring Boot 3.4 + Java 21 + H2（默认）/ MySQL。负责四件事：
 3. **后台发文**：在网页里新建/编辑/删除 `content/posts/*.html`，一键运行 `node build.mjs` 重新生成站点。
 4. **408 题库**：导入题库、在线练习、错题本、正确率统计。
 
-静态页面仍然由根目录的 `build.mjs` 生成；后端只是额外提供 `/api/**`，并把 `public/` 一起托管，所以开发时只开 8080 一个端口就够了。
+静态页面仍然由根目录的 `build.mjs` 生成；后端只是额外提供 `/api/**`，并把 `public/` 一起托管，所以开发时只开 8081 一个端口就够了。
 
 ## 启动
 
@@ -25,9 +25,9 @@ npm run build          # 先生成 public/（第一次或改了文章后）
 npm run server         # 等价于 cd server && mvn spring-boot:run
 ```
 
-打开 <http://127.0.0.1:8080>。
+打开 <http://127.0.0.1:8081>。
 
-也可以继续用 `npm start` 在 4200 看纯静态预览；登录相关请求会自动发到 8080（见 `theme/assets/js/account.js` 里的 API 推断）。
+也可以继续用 `npm start` 在 4200 看纯静态预览；登录相关请求会自动发到 8081（见 `theme/assets/js/account.js` 里的 API 推断）。
 
 > 第一次启动 Maven 要下载依赖，会写进 `server/.m2repo/`（已 gitignore），之后秒开。
 
@@ -60,14 +60,14 @@ npm run server
 
 | 配置 | 默认 | 说明 |
 | --- | --- | --- |
-| `server.port` | `8080` | 端口，可用 `SERVER_PORT` 覆盖 |
+| `server.port` | `8081` | 端口，可用 `SERVER_PORT` 覆盖 |
 | `spring.datasource.url` | `jdbc:h2:file:./data/blog` | 数据文件在 `server/data/` |
 | `app.public-dir` | `../public` | 静态站目录，找不到会自动试 `public/` |
 | `app.content-dir` | `../content` | 文章、题库源文件目录 |
 | `app.site-dir` | `..` | `build.mjs` 所在目录 |
 | `app.node-command` | `node` | 构建时的 Node 命令 |
 | `app.admin.*` | `admin / wanfeng-408` | 初始管理员 |
-| `app.cors.allowed-origins` | 本地 4200/8080 | 预览端口跨域用 |
+| `app.cors.allowed-origins` | 本地 4200/8081 | 预览端口跨域用 |
 
 ### 换 MySQL
 
@@ -152,7 +152,7 @@ Session Cookie 名是 `BLOG_SESSION`，`HttpOnly` + `SameSite=Lax`，默认 7 �
 
 ## 数据与备份
 
-- 数据库：`server/data/blog.mv.db`（H2 单文件），直接复制就是备份。
+- 数据库：`server/data/blog-admin.mv.db`（H2 单文件），直接复制就是备份。
 - 想重置：停止后端，删掉 `server/data/`，再启动即可重新建库、重建管理员和示例题库。
 - 文章：`content/posts/*.html`，后台保存的就是它们；删除会移到 `content/backups/`。
 

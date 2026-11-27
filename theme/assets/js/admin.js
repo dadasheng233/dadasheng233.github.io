@@ -108,6 +108,7 @@
         <div class="admin-panel" data-admin-panel="questions" ${state.tab === 'questions' ? '' : 'hidden'}>${renderQuestions()}</div>
         <div class="admin-panel" data-admin-panel="build" ${state.tab === 'build' ? '' : 'hidden'}>${renderBuild()}</div>
       </div>`;
+    if (state.current) renderEditorPreview();
   }
 
   /* ---------------- 文章 ---------------- */
@@ -168,7 +169,28 @@
             <label class="editor-check"><input name="featured" type="checkbox" ${meta.featured ? 'checked' : ''}> <span>首页推荐</span></label>
           </div>
           <label class="editor-full"><span>摘要</span><textarea name="excerpt" rows="2">${esc(meta.excerpt || '')}</textarea></label>
-          <label class="editor-full"><span>正文（HTML）</span><textarea name="body" rows="18" spellcheck="false">${esc(post.body || '')}</textarea></label>
+          <label class="editor-full editor-write">
+            <span>正文（工具条插入格式，也可以直接写 HTML）</span>
+            <div class="editor-toolbar">
+              <button type="button" data-editor-cmd="h2">H2</button>
+              <button type="button" data-editor-cmd="h3">H3</button>
+              <button type="button" data-editor-cmd="p">段落</button>
+              <button type="button" data-editor-cmd="bold"><b>B</b></button>
+              <button type="button" data-editor-cmd="italic"><i>I</i></button>
+              <button type="button" data-editor-cmd="ul">列表</button>
+              <button type="button" data-editor-cmd="quote">引用</button>
+              <button type="button" data-editor-cmd="code">代码</button>
+              <button type="button" data-editor-cmd="link">链接</button>
+              <label class="editor-upload">图片
+                <input type="file" accept="image/*" data-editor-image multiple>
+              </label>
+              <span class="editor-toolbar-hint">Ctrl/Cmd + V 可直接粘贴截图</span>
+            </div>
+            <div class="editor-write-grid">
+              <textarea name="body" id="editor-body" rows="20" spellcheck="false">${esc(post.body || '')}</textarea>
+              <div class="editor-preview" id="editor-preview"></div>
+            </div>
+          </label>
           <div class="editor-actions">
             <button class="btn-read" type="button" data-admin-save="draft">保存</button>
             <button class="admin-build" type="button" data-admin-save="build">保存并构建</button>
@@ -176,6 +198,86 @@
           </div>
         </form>
       </div>`;
+  }
+
+  function editorTextarea() {
+    return document.getElementById('editor-body');
+  }
+
+  function replaceSelection(html) {
+    const area = editorTextarea();
+    if (!area) return;
+    const start = area.selectionStart || 0;
+    const end = area.selectionEnd || 0;
+    area.setRangeText(html, start, end, 'end');
+    area.focus();
+    renderEditorPreview();
+  }
+
+  function selectedOr(placeholder) {
+    const area = editorTextarea();
+    if (!area) return placeholder;
+    const value = area.value.slice(area.selectionStart || 0, area.selectionEnd || 0);
+    return value || placeholder;
+  }
+
+  function runEditorCommand(command) {
+    const text = selectedOr('文字');
+    if (command === 'h2') replaceSelection(`<h2>${text}</h2>\n`);
+    else if (command === 'h3') replaceSelection(`<h3>${text}</h3>\n`);
+    else if (command === 'p') replaceSelection(`<p>${text}</p>\n`);
+    else if (command === 'bold') replaceSelection(`<strong>${text}</strong>`);
+    else if (command === 'italic') replaceSelection(`<em>${text}</em>`);
+    else if (command === 'code') replaceSelection(`<pre><code>${text}</code></pre>\n`);
+    else if (command === 'quote') replaceSelection(`<blockquote>${text}</blockquote>\n`);
+    else if (command === 'ul') {
+      const items = selectedOr('列表项').split('\n').map((line) => `<li>${line}</li>`).join('\n');
+      replaceSelection(`<ul>\n${items}\n</ul>\n`);
+    } else if (command === 'link') {
+      const url = window.prompt('链接地址（https://…）', 'https://');
+      if (!url) return;
+      replaceSelection(`<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`);
+    }
+  }
+
+  function renderEditorPreview() {
+    const area = editorTextarea();
+    const preview = document.getElementById('editor-preview');
+    if (!area || !preview) return;
+    const html = area.value.trim();
+    preview.innerHTML = html ? sanitizePreview(html) : '<p class="admin-muted">这里会实时显示正文预览。</p>';
+  }
+
+  function sanitizePreview(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach((node) => node.remove());
+    doc.querySelectorAll('*').forEach((node) => {
+      Array.from(node.attributes).forEach((attr) => {
+        if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
+        if ((attr.name === 'href' || attr.name === 'src') && /^\s*javascript:/i.test(attr.value)) {
+          node.removeAttribute(attr.name);
+        }
+      });
+    });
+    return doc.body.innerHTML;
+  }
+
+  async function uploadEditorImages(files) {
+    const status = document.getElementById('editor-status');
+    for (const file of Array.from(files || [])) {
+      if (!file || !file.type.startsWith('image/')) continue;
+      if (status) status.textContent = '上传图片…';
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const result = await api('/api/admin/uploads', { method: 'POST', body: form });
+        replaceSelection(`<figure><img src="${esc(result.url)}" alt="截图" loading="lazy"><figcaption>${esc(file.name || '截图')}</figcaption></figure>\n`);
+        if (status) status.textContent = '图片已插入';
+      } catch (error) {
+        if (status) status.textContent = error.message || '图片上传失败';
+        auth.toast(error.message || '图片上传失败');
+      }
+    }
   }
 
   async function loadPosts() {
@@ -401,6 +503,11 @@
   /* ---------------- 事件 ---------------- */
 
   app.addEventListener('click', async (event) => {
+    const command = event.target.closest('[data-editor-cmd]');
+    if (command) {
+      runEditorCommand(command.dataset.editorCmd);
+      return;
+    }
     const tab = event.target.closest('[data-admin-tab]');
     if (tab) {
       state.tab = tab.dataset.adminTab;
@@ -476,7 +583,32 @@
     }
   });
 
+  app.addEventListener('input', (event) => {
+    if (event.target.id === 'editor-body') renderEditorPreview();
+  });
+
+  app.addEventListener('paste', (event) => {
+    if (event.target.id !== 'editor-body') return;
+    const items = (event.clipboardData && event.clipboardData.items) || [];
+    const files = [];
+    for (const item of items) {
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    }
+    if (!files.length) return;
+    event.preventDefault();
+    uploadEditorImages(files);
+  });
+
   app.addEventListener('change', (event) => {
+    const image = event.target.closest('[data-editor-image]');
+    if (image && image.files && image.files.length) {
+      uploadEditorImages(image.files);
+      image.value = '';
+      return;
+    }
     const file = event.target.closest('[data-admin-import-file]');
     if (!file || !file.files || !file.files[0]) return;
     const reader = new FileReader();

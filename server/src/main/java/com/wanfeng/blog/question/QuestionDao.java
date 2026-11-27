@@ -68,7 +68,17 @@ public class QuestionDao {
       ps.setBoolean(6, data.published() == null || data.published());
       return ps;
     }, keyHolder);
-    Number key = keyHolder.getKey();
+    Number key = null;
+    java.util.Map<String, Object> keys = keyHolder.getKeys();
+    if (keys != null) {
+      Object value = keys.get("ID");
+      if (value instanceof Number) {
+        key = (Number) value;
+      }
+    }
+    if (key == null) {
+      key = keyHolder.getKey();
+    }
     if (key == null) {
       throw new IllegalStateException("创建题库失败");
     }

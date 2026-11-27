@@ -4169,6 +4169,71 @@ body.account-open { overflow: hidden; }
 .editor-full { grid-column: 1 / -1; }
 .editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
 
+.editor-write > span { margin-bottom: 2px; }
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  background: #fbf8f2;
+  border: 1px solid var(--line);
+  border-radius: 3px 3px 0 0;
+  border-bottom: 0;
+}
+.editor-toolbar button,
+.editor-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 4px 9px;
+  color: #5f5a64;
+  background: #fff;
+  border: 1px solid var(--line-dark);
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.editor-toolbar button:hover,
+.editor-upload:hover { color: var(--blue); border-color: var(--blue); }
+.editor-upload { position: relative; overflow: hidden; flex-direction: row !important; gap: 4px !important; }
+.editor-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.editor-toolbar-hint { margin-left: auto; color: #a09aa2; font-family: var(--sans); font-size: 10px; }
+
+.editor-write-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.editor-write-grid textarea {
+  min-height: 420px;
+  border-radius: 0 0 0 3px !important;
+  font-family: var(--mono) !important;
+  font-size: 12px !important;
+  line-height: 1.75 !important;
+}
+.editor-preview {
+  min-height: 420px;
+  max-height: 680px;
+  overflow: auto;
+  padding: 14px 16px;
+  color: #454149;
+  background: #fdfbf7;
+  border: 1px solid var(--line);
+  border-radius: 0 0 3px 0;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.95;
+}
+.editor-preview h1, .editor-preview h2, .editor-preview h3 { color: #2c2930; line-height: 1.5; }
+.editor-preview img { max-width: 100%; height: auto; border: 1px solid var(--line); }
+.editor-preview blockquote { margin: 12px 0; padding: 6px 14px; color: #6d6771; border-left: 3px solid var(--orange); background: #fbf6ee; }
+.editor-preview pre { overflow: auto; padding: 10px 12px; background: #2d2b31; color: #f5f1ea; border-radius: 3px; }
+.editor-preview code { font-family: var(--mono); font-size: 12px; }
+
 .admin-import { margin-bottom: 22px; padding: 18px 20px; background: #fbf8f2; border: 1px solid var(--line); }
 .admin-import h3 { margin: 0 0 6px; color: #454149; font-family: var(--serif); font-size: 16px; font-weight: 600; }
 .admin-import-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 10px; }
@@ -4215,6 +4280,9 @@ body.account-open { overflow: hidden; }
 @media (max-width: 900px) {
   .practice-set-grid { grid-template-columns: 1fr; }
   .editor-grid { grid-template-columns: 1fr; }
+  .editor-write-grid { grid-template-columns: 1fr; }
+  .editor-preview { min-height: 260px; max-height: 420px; }
+  .editor-toolbar-hint { display: none; }
   .stat-grid { grid-template-columns: 1fr 1fr; }
   .stat-card:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
   .stat-card:nth-child(4) { border-top: 1px solid var(--line); }
