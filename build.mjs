@@ -962,12 +962,12 @@ const renderNotes = (site, stats) => {
             <span id="note-status"></span>
           </div>
 
-          <div class="notes-editor">
+          <div class="notes-editor" id="notes-editor">
             <label class="notes-pane-label" for="note-body">正文
               <span>支持 **加粗**、代码、[链接](https://…) 和图片</span>
             </label>
             <textarea id="note-body" spellcheck="false" placeholder="随手写点什么…&#10;&#10;可以直接 Ctrl+V 粘贴截图。"></textarea>
-            <div class="notes-preview-head">预览</div>
+            <div class="notes-preview-head">预览 · 点图放大，灯箱里再点一次看原尺寸</div>
             <div class="notes-preview" id="note-preview"></div>
           </div>
 
@@ -980,6 +980,7 @@ const renderNotes = (site, stats) => {
             </label>
             <button class="notes-danger" type="button" id="note-delete">删除</button>
             <button class="notes-ghost" type="button" id="note-export">导出全部</button>
+            <button class="notes-ghost" type="button" id="note-focus">放大预览</button>
             <span class="notes-save-hint">Ctrl/Cmd + S 保存</span>
           </div>
         </form>

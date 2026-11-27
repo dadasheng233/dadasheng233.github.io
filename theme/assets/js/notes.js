@@ -429,6 +429,33 @@
     });
   }
 
+  function openLightbox(url, alt) {
+    const lightbox = document.getElementById('lightbox');
+    const image = document.getElementById('lightbox-image');
+    if (!lightbox || !image) {
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+    image.classList.remove('is-zoomed');
+    lightbox.classList.remove('is-zoomed');
+    image.src = url;
+    image.alt = alt || '';
+    const caption = document.getElementById('lightbox-caption');
+    if (caption) caption.textContent = alt || '';
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    const close = document.getElementById('lightbox-close');
+    if (close) close.focus();
+  }
+
+  function toggleLightboxZoom() {
+    const lightbox = document.getElementById('lightbox');
+    const image = document.getElementById('lightbox-image');
+    if (!lightbox || !image) return;
+    const zoomed = image.classList.toggle('is-zoomed');
+    lightbox.classList.toggle('is-zoomed', zoomed);
+  }
+
   /* ---------------- 事件 ---------------- */
 
   $('#note-new')?.addEventListener('click', newNote);
@@ -476,7 +503,28 @@
 
   $('#note-images')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-remove-image]');
-    if (button) removeImage(button.dataset.removeImage);
+    if (button) {
+      removeImage(button.dataset.removeImage);
+      return;
+    }
+    const image = event.target.closest('img');
+    if (image) openLightbox(image.src, image.alt || '截图');
+  });
+
+  $('#note-preview')?.addEventListener('click', (event) => {
+    const image = event.target.closest('img[data-note-img]');
+    if (image) openLightbox(image.src, image.alt || '截图');
+  });
+
+  document.getElementById('lightbox-image')?.addEventListener('click', toggleLightboxZoom);
+
+  const editor = $('#notes-editor');
+  const focusButton = $('#note-focus');
+  focusButton?.addEventListener('click', () => {
+    if (!editor) return;
+    const focused = editor.classList.toggle('is-focus');
+    focusButton.textContent = focused ? '退出放大' : '放大预览';
+    if (focused) renderPreview();
   });
 
   $('#note-delete')?.addEventListener('click', deleteCurrent);
