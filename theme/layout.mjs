@@ -14,6 +14,7 @@ const NAV = [
   { key: 'papers', label: '真题', href: '/papers.html', icon: 'i-archive' },
   { key: 'learn', label: '学习', href: '/visual.html', icon: 'i-grid' },
   { key: 'practice', label: '408', href: '/practice.html', icon: 'i-book' },
+  { key: 'notes', label: '随笔', href: '/notes.html', icon: 'i-pen' },
   { key: 'about', label: '关于', href: '/about.html', icon: 'i-user' }
 ];
 
@@ -250,6 +251,7 @@ export function renderPage({ site, page, content, stats }) {
   <script src="/assets/js/dsa.js" defer></script>
   <script src="/assets/js/visual.js" defer></script>
   <script src="/assets/js/practice.js" defer></script>
+  <script src="/assets/js/notes.js" defer></script>
   <script src="/assets/js/admin.js" defer></script>
   <script type="module" src="/assets/js/cat.js"></script>
 </body>

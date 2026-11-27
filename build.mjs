@@ -919,6 +919,82 @@ const renderAdmin = (site, stats) => {
   });
 };
 
+const renderNotes = (site, stats) => {
+  const content = `
+  <div class="notes-page" id="notes-app">
+    <div class="page-header notes-header">
+      <p class="page-kicker">NOTES · 随手记</p>
+      <h1 class="page-title">随笔</h1>
+      <p class="page-subtitle">截图、写字、随手保存 · 笔记保存在当前浏览器，可导出备份</p>
+    </div>
+
+    <div class="notes-shell">
+      <aside class="notes-sidebar" aria-label="随笔列表">
+        <div class="notes-toolbar">
+          <button class="btn-read" type="button" id="note-new">${icon('i-pen')} 新建</button>
+          <label class="notes-search">
+            ${icon('i-search')}
+            <input id="note-search" type="search" placeholder="搜索标题或内容…" autocomplete="off">
+          </label>
+        </div>
+        <div class="notes-list" id="notes-list"></div>
+        <p class="notes-side-hint">编辑区按 Ctrl/Cmd + V 可直接粘贴截图。</p>
+      </aside>
+
+      <section class="notes-main" aria-label="随笔编辑">
+        <div class="notes-empty" id="notes-empty">
+          <p class="notes-empty-kicker">NOTES</p>
+          <h2>选一条随笔，或新建一条</h2>
+          <p>可以只写几行字，也可以把截图直接粘进来。内容只存在这台电脑的浏览器里。</p>
+          <button class="btn-read" type="button" id="note-empty-new">${icon('i-pen')} 写第一条</button>
+        </div>
+
+        <form class="notes-form" id="notes-form" hidden>
+          <input class="notes-title" id="note-title" type="text" maxlength="120" placeholder="标题（可以空着）" autocomplete="off">
+          <div class="notes-meta">
+            <span id="note-time">新笔记</span>
+            <span id="note-status"></span>
+          </div>
+
+          <div class="notes-editor">
+            <label class="notes-pane-label" for="note-body">正文
+              <span>支持 **加粗**、代码、[链接](https://…) 和图片</span>
+            </label>
+            <textarea id="note-body" spellcheck="false" placeholder="随手写点什么…&#10;&#10;可以直接 Ctrl+V 粘贴截图。"></textarea>
+            <div class="notes-preview-head">预览</div>
+            <div class="notes-preview" id="note-preview"></div>
+          </div>
+
+          <div class="notes-images" id="note-images"></div>
+
+          <div class="notes-actions">
+            <button class="btn-read" type="submit">${icon('i-book')} 保存</button>
+            <label class="notes-attach">${icon('i-search')} 插入图片
+              <input id="note-image-input" type="file" accept="image/*" multiple>
+            </label>
+            <button class="notes-danger" type="button" id="note-delete">删除</button>
+            <button class="notes-ghost" type="button" id="note-export">导出全部</button>
+            <span class="notes-save-hint">Ctrl/Cmd + S 保存</span>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>`;
+
+  return renderPage({
+    site,
+    stats,
+    page: {
+      title: '随笔',
+      description: '随手记：截图、写字、保存到浏览器本地的私人笔记。',
+      active: 'notes',
+      path: '/notes.html',
+      canonical: toAbsolute(site.url, '/notes.html')
+    },
+    content
+  });
+};
+
 const xml = (value = '') => String(value)
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -1148,6 +1224,7 @@ const main = async () => {
   await writePage('learn.html', renderLearn(site, stats));
   await writePage('visual.html', renderVisual(site, stats));
   await writePage('practice.html', renderPractice(site, stats));
+  await writePage('notes.html', renderNotes(site, stats));
   await writePage('admin.html', renderAdmin(site, stats));
   await writePage('about.html', await renderAbout(site, stats));
   await writePage('404.html', render404(site, stats));
@@ -1166,7 +1243,7 @@ const main = async () => {
   await writeFile(join(outDir, 'search.json'), JSON.stringify(searchIndex), 'utf8');
   await writeFile(join(outDir, 'atom.xml'), renderAtom(posts, site), 'utf8');
 
-  const sitemapPages = ['/', ...Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => `/page/${i + 2}/`), ...posts.map((post) => post.path), '/archives.html', '/categories.html', '/tags.html', '/words.html', '/papers.html', '/learn.html', '/visual.html', '/practice.html', '/about.html'];
+  const sitemapPages = ['/', ...Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => `/page/${i + 2}/`), ...posts.map((post) => post.path), '/archives.html', '/categories.html', '/tags.html', '/words.html', '/papers.html', '/learn.html', '/visual.html', '/practice.html', '/notes.html', '/about.html'];
   await writeFile(join(outDir, 'sitemap.xml'), renderSitemap(site, sitemapPages), 'utf8');
   await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`, 'utf8');
   await writeFile(join(outDir, '.nojekyll'), '', 'utf8');
