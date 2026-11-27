@@ -921,6 +921,12 @@ const renderAdmin = (site, stats) => {
 
 const renderNotes = (site, stats) => {
   const content = `
+  <style>
+    #notes-app.notes-page { background: #fffdfa !important; color: #1b1b1f !important; }
+    #notes-app .page-title { color: #1b1b1f !important; }
+    #notes-app .notes-title { background: #fffdfa !important; }
+    #notes-app [hidden] { display: none !important; }
+  </style>
   <div class="notes-page" id="notes-app">
     <div class="page-header notes-header">
       <p class="page-kicker">NOTES · 随手记</p>

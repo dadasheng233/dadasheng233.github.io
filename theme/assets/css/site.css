@@ -4450,10 +4450,16 @@ body.account-open { overflow: hidden; }
 .notes-page {
   position: relative;
   padding: 42px 40px 38px;
-  background: var(--paper);
+  background: #fffdfa;
+  color: #1b1b1f;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+.notes-page .page-title { color: #1b1b1f; }
+.notes-page [hidden],
+.notes-empty[hidden],
+.notes-form[hidden],
+.notes-images[hidden] { display: none !important; }
 .notes-page::before {
   content: "";
   position: absolute;
@@ -4565,7 +4571,7 @@ body.account-open { overflow: hidden; }
   width: 100%;
   padding: 4px 0 8px;
   color: #2c2930;
-  background: transparent;
+  background: #fffdfa;
   border: 0;
   border-bottom: 1px solid var(--line);
   outline: 0;
