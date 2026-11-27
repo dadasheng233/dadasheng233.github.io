@@ -15,10 +15,10 @@
   <artifactId>blog-server</artifactId>
   <version>1.0.0</version>
   <name>wanfeng-blog-server</name>
-  <description>晚风小筑后端：账号、学习进度云同步、文章后台、408 题库</description>
+  <description>晚风小筑后端：账号、学习进度云同步、文章后台�?08 题库</description>
 
   <properties>
-    <java.version>21</java.version>
+    <java.version>17</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
