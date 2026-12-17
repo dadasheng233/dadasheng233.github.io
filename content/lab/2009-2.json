@@ -1,0 +1,422 @@
+{
+ "id": "2009-2",
+ "title": "2009 年下半年 软件设计师 下午卷",
+ "year": 2009,
+ "session": "下半年",
+ "duration": 150,
+ "notice": "参考答案来自《软件设计师2009至2016年试题分析与解答》；自动评分只做关键词建议，最终分数可手动调整。",
+ "questions": [
+  {
+   "no": 1,
+   "title": "试题一 · 数据流图",
+   "prompt": "阅读下列说明和数据流图，回答问题 1 至问题 4。",
+   "images": [
+    "/assets/lab/2009-2/q1-p24.png",
+    "/assets/lab/2009-2/q1-p25.png"
+   ],
+   "parts": [
+    {
+     "label": "问题 1",
+     "score": 3,
+     "prompt": "根据说明，将图 1-1 中的 E1~E3 填充完整。",
+     "answer": "E1：非信用卡客户；E2：信用卡客户；E3：银行。",
+     "rubric": [
+      {
+       "keywords": [
+        "e1非信用卡客户"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "非信用卡客户e1"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "e2信用卡客户"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "信用卡客户e2"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "e3银行"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "银行e3"
+       ],
+       "score": 1
+      }
+     ]
+    },
+    {
+     "label": "问题 2",
+     "score": 3,
+     "prompt": "图 1-1 中缺少三条数据流，分别指出起点和终点。",
+     "answer": "信用卡申请表：E1→P0；激活请求：E2→P0；信用卡交易信息：P0/CCMS→E2。",
+     "rubric": []
+    },
+    {
+     "label": "问题 3",
+     "score": 5,
+     "prompt": "指出图 1-2 中两条错误数据流的名称并改正。",
+     "answer": "错误数据流：激活请求、信用卡申请表。激活请求改为 E2→P3；信用卡申请表改为 E1→P4。",
+     "rubric": []
+    },
+    {
+     "label": "问题 4",
+     "score": 4,
+     "prompt": "根据说明，将图 1-2 中 P1~P4 的处理名称填充完整。",
+     "answer": "P1：交易信息查询；P2：客户信息管理；P3：信用卡激活；P4：信用卡申请。",
+     "rubric": [
+      {
+       "keywords": [
+        "p1交易信息查询"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "p2客户信息管理"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "p3信用卡激活"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "p4信用卡申请"
+       ],
+       "score": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "试题二 · E-R 图与关系模式",
+   "prompt": "阅读说明，回答问题 1 至问题 3。",
+   "images": [
+    "/assets/lab/2009-2/q2-p26.png",
+    "/assets/lab/2009-2/q2-p27.png"
+   ],
+   "parts": [
+    {
+     "label": "问题 1",
+     "score": 5,
+     "prompt": "指出地址簿与用户、邮件帐号与邮件、邮件与附件之间的联系类型。",
+     "answer": "地址簿与用户：1:1；邮件帐号与邮件：1:m；邮件与附件：1:m。",
+     "rubric": []
+    },
+    {
+     "label": "问题 2",
+     "score": 4,
+     "prompt": "将关系模式中的空（a）~（c）补充完整。",
+     "answer": "（a）用户名；（b）邮件号、发件人地址；（c）邮件号。",
+     "rubric": [
+      {
+       "keywords": [
+        "用户名"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "邮件号"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "发件人地址"
+       ],
+       "score": 1
+      }
+     ]
+    },
+    {
+     "label": "问题 3",
+     "score": 6,
+     "prompt": "指出主键和外键；说明附件是否属于弱实体。",
+     "answer": "地址簿：主键联系人编号，外键用户名；邮件：主键邮件号，外键发件人/收件人地址；附件：主键（邮件号，附件号），外键邮件号；附件属于弱实体。",
+     "rubric": [
+      {
+       "keywords": [
+        "联系人编号"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "用户名"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "发件人地址"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "收件人地址"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "附件号"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "弱实体"
+       ],
+       "score": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "试题三 · UML 用例图与活动图",
+   "prompt": "阅读说明和 UML 图，回答问题 1 至问题 4。",
+   "images": [
+    "/assets/lab/2009-2/q3-p28.png",
+    "/assets/lab/2009-2/q3-p29.png",
+    "/assets/lab/2009-2/q3-p30.png"
+   ],
+   "parts": [
+    {
+     "label": "问题 1",
+     "score": 2,
+     "prompt": "给出图 3-1 中 A1 和 A2 对应的参与者。",
+     "answer": "A1：工资系统；A2：菜单管理员。",
+     "rubric": [
+      {
+       "keywords": [
+        "工资系统"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "菜单管理员"
+       ],
+       "score": 1
+      }
+     ]
+    },
+    {
+     "label": "问题 2",
+     "score": 8,
+     "prompt": "给出图 3-1 中缺少的四个用例及其参与者。",
+     "answer": "员工：查看当日特价、注册工资支付；顾客和工资系统：生成付费请求；餐厅员工和工资系统：管理菜单。",
+     "rubric": [
+      {
+       "keywords": [
+        "查看当日特价"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "注册工资支付"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "生成付费请求"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "管理菜单"
+       ],
+       "score": 2
+      }
+     ]
+    },
+    {
+     "label": "问题 3",
+     "score": 4,
+     "prompt": "给出图 3-2 中（1）~（4）处的活动名称或图形符号。",
+     "answer": "（2）登录；其余为图形符号，需对照标准答案图。",
+     "rubric": []
+    },
+    {
+     "label": "问题 4",
+     "score": 1,
+     "prompt": "指出员工和顾客之间的关系，并解释其内涵。",
+     "answer": "泛化关系（一般/特殊关系、继承关系）：参与者可以完成另一参与者的任务，并可补充额外角色功能。",
+     "rubric": [
+      {
+       "keywords": [
+        "泛化"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "继承"
+       ],
+       "score": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "试题四 · 0-1 背包回溯",
+   "prompt": "阅读说明和伪代码，回答问题 1 和问题 2。",
+   "images": [
+    "/assets/lab/2009-2/q4-p32.png",
+    "/assets/lab/2009-2/q4-p33.png",
+    "/assets/lab/2009-2/q4-p34.png"
+   ],
+   "parts": [
+    {
+     "label": "问题 1",
+     "score": 8,
+     "prompt": "填充伪代码中的空（1）~（4）。",
+     "answer": "（1）k←1；（2）cw←cw+w[k]；（3）k←k-1；（4）k←k+1。",
+     "rubric": [
+      {
+       "keywords": [
+        "k1"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "cwcwwk"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "kk1"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "kk1"
+       ],
+       "score": 2
+      }
+     ]
+    },
+    {
+     "label": "问题 2",
+     "score": 7,
+     "prompt": "根据实例填写（5）~（8）。",
+     "answer": "（5）物品2和物品3；（6）35；（7）15；（8）8。",
+     "rubric": [
+      {
+       "keywords": [
+        "物品2"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "物品3"
+       ],
+       "score": 1
+      },
+      {
+       "keywords": [
+        "35"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "15"
+       ],
+       "score": 2
+      },
+      {
+       "keywords": [
+        "8"
+       ],
+       "score": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "试题六 · Java 组合模式（选答）",
+   "prompt": "阅读说明和 Java 代码，将应填入（n）处的字句写出。",
+   "images": [
+    "/assets/lab/2009-2/q5-p36.png",
+    "/assets/lab/2009-2/q5-p37.png",
+    "/assets/lab/2009-2/q5-p38.png"
+   ],
+   "parts": [
+    {
+     "label": "问题 1",
+     "score": 15,
+     "prompt": "填写 Java 代码中的（1）~（5）。",
+     "answer": "（1）abstract；（2）null；（3）List；（4）childList；（5）printTree(file)。",
+     "rubric": [
+      {
+       "keywords": [
+        "abstract"
+       ],
+       "score": 3
+      },
+      {
+       "keywords": [
+        "null"
+       ],
+       "score": 3
+      },
+      {
+       "keywords": [
+        "list"
+       ],
+       "score": 3
+      },
+      {
+       "keywords": [
+        "childlist"
+       ],
+       "score": 3
+      },
+      {
+       "keywords": [
+        "printtree"
+       ],
+       "score": 3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

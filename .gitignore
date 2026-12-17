@@ -1,0 +1,36 @@
+# 生成产物
+/public/
+/_backup/
+/_sync/
+/transfers/
+
+# 服务端运行数据
+/server/target/
+/server/.m2repo/
+/server/data/
+/server/backups/
+/backups/
+
+# 体积很大的静态资源（单独备份）
+/theme/assets/papers/
+/theme/assets/audio/
+/theme/assets/img/uploads/
+
+# 本地重复副本
+/content - */
+
+# 临时浏览器/测试文件
+/tools/chrome-*/
+/tools/edge-*/
+/tools/*.tmp
+/.known_hosts
+/.idea/
+/.vscode/
+
+# 运行期与临时文件
+*.log
+*.db
+*.mv.db
+*.trace.db
+*.tgz
+*.zip

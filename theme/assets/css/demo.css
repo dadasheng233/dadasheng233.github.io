@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #f4f4f4;
+  color: #111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.demo-page {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 48px 22px 72px;
+}
+
+.demo-page h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.demo-hint {
+  margin: 0 0 22px;
+  color: #777;
+  font-size: 13px;
+}
+
+#demo-text {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  color: #111;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  outline: none;
+  resize: vertical;
+  font: inherit;
+}
+
+#demo-text:focus { border-color: #111; }
+
+.demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 24px;
+}
+
+#demo-send {
+  padding: 9px 22px;
+  color: #fff;
+  background: #111;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+#demo-send:hover { background: #333; }
+#demo-send:disabled { background: #bbb; cursor: default; }
+#demo-status { color: #777; font-size: 12px; }
+
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #ddd;
+}
+
+.demo-list li {
+  padding: 10px 2px;
+  border-bottom: 1px solid #ddd;
+}
+
+.demo-empty { color: #999; font-size: 13px; }
+
+.demo-time {
+  display: block;
+  margin-top: 3px;
+  color: #999;
+  font-size: 11px;
+}
