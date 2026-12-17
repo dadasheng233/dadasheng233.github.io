@@ -99,6 +99,7 @@
           </div>
           <div class="admin-head-actions">
             <button class="admin-build" type="button" data-admin-build>${state.busy ? '构建中…' : '重新构建站点'}</button>
+            <button class="admin-build" type="button" data-admin-db-backup>备份数据库</button>
             <span class="admin-user">${esc(auth.displayName(auth.user))}</span>
           </div>
         </header>
@@ -638,6 +639,15 @@
     }
     if (event.target.closest('[data-admin-build]')) {
       runBuild();
+      return;
+    }
+    if (event.target.closest('[data-admin-db-backup]')) {
+      try {
+        const result = await api('/api/admin/backup/db', { method: 'POST' });
+        auth.toast('数据库已备份：' + (result.name || ''));
+      } catch (error) {
+        auth.toast(error.message || '数据库备份失败');
+      }
       return;
     }
     if (event.target.closest('[data-admin-paper-upload]')) {

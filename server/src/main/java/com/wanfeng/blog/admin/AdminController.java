@@ -24,13 +24,15 @@ public class AdminController {
   private final BuildService buildService;
   private final UserDao userDao;
   private final QuestionDao questionDao;
+  private final DatabaseBackupService databaseBackupService;
 
   public AdminController(PostService postService, BuildService buildService,
-      UserDao userDao, QuestionDao questionDao) {
+      UserDao userDao, QuestionDao questionDao, DatabaseBackupService databaseBackupService) {
     this.postService = postService;
     this.buildService = buildService;
     this.userDao = userDao;
     this.questionDao = questionDao;
+    this.databaseBackupService = databaseBackupService;
   }
 
   @GetMapping("/overview")
@@ -75,5 +77,15 @@ public class AdminController {
   @PostMapping("/build")
   public PostDtos.BuildResult rebuild() {
     return buildService.build();
+  }
+
+  @PostMapping("/backup/db")
+  public Map<String, Object> backupDatabase() {
+    return databaseBackupService.backup();
+  }
+
+  @GetMapping("/backup/db")
+  public Map<String, Object> databaseBackups() {
+    return Map.of("items", databaseBackupService.list());
   }
 }

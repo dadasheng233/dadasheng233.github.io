@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 $opts = @('-i', $key, '-o', 'StrictHostKeyChecking=accept-new', '-o', "UserKnownHostsFile=$known", '-o', 'IdentitiesOnly=yes')
 
-$tarCmd = "cd /opt/wanfeng-blog/app && tar -czf $remote --ignore-failed-read --exclude='content/backups' --exclude='theme/assets/papers' content theme build.mjs package.json README.md DEPLOY.md vendor live2d tools .github server/src server/pom.xml server/README.md server/start.cmd"
+$tarCmd = "cd /opt/wanfeng-blog/app && tar -czf $remote --ignore-failed-read --exclude='content/backups' --exclude='theme/assets/papers' --exclude='theme/assets/audio' content theme build.mjs package.json README.md DEPLOY.md vendor live2d tools .github server/src server/pom.xml server/README.md server/start.cmd server/backups/db 2>/dev/null || true"
 Write-Host '正在服务器打包...'
 & ssh @opts $hostName $tarCmd
 
