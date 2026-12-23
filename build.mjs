@@ -1289,13 +1289,13 @@ const renderAgent = () => `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>AI 助手</title>
+  <title>解题助手</title>
   <link rel="stylesheet" href="/assets/css/agent.css">
 </head>
 <body>
   <header class="ai-top">
     <a href="/hub.html">← 返回中转</a>
-    <span class="ai-brand">AI 助手</span>
+    <span class="ai-brand">解题助手</span>
     <span class="ai-status" id="ai-status">连接中…</span>
     <button class="ai-new" type="button" id="ai-new">新对话</button>
   </header>
@@ -1303,8 +1303,8 @@ const renderAgent = () => `<!doctype html>
     <div class="ai-messages" id="ai-messages">
       <div class="ai-empty">
         <div>
-          <h1>有什么可以帮你？</h1>
-          <p>直接提问，或上传一张题目图片。</p>
+          <h1>有什么题目要解答？</h1>
+          <p>直接输入题目，或上传一张题目图片。</p>
         </div>
       </div>
     </div>
@@ -1318,10 +1318,10 @@ const renderAgent = () => `<!doctype html>
           +
           <input id="agent-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         </label>
-        <textarea id="agent-input" rows="1" placeholder="发消息，Enter 发送，Shift+Enter 换行…" spellcheck="false"></textarea>
+        <textarea id="agent-input" rows="1" placeholder="输入题目，Enter 发送，Shift+Enter 换行…" spellcheck="false"></textarea>
         <button class="ai-send" type="submit" id="agent-send">发送</button>
       </form>
-      <p class="ai-note">免登录 · 支持图片识别 · 模型由服务器配置</p>
+      <p class="ai-note">专注解题 · 免登录 · 支持图片题目</p>
     </div>
   </main>
   <script>window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>

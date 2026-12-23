@@ -90,7 +90,7 @@ public class AgentIndexService {
       question = question.substring(0, 800);
     }
     if (question.isEmpty()) {
-      question = "请识别图片中的题目，并给出解题思路。";
+      question = "请解答图片中的题目。";
     }
     ensureLoaded();
     List<ScoredChunk> matches = textProvided ? search(question) : List.of();
@@ -199,10 +199,13 @@ public class AgentIndexService {
     String question = message == null ? "" : message.trim();
     String imageData = normalizeImage(image);
     if (question.isEmpty() && imageData == null) {
-      return new ChatResponse("请输入问题，或者上传一张图片。", "extract", List.of());
+      return new ChatResponse("请输入题目，或者上传一张题目图片。", "extract", List.of());
     }
     if (question.length() > 2000) {
       question = question.substring(0, 2000);
+    }
+    if (question.isEmpty()) {
+      question = "请解答图片中的题目。";
     }
     if (!llmConfigured()) {
       return new ChatResponse("服务器还没有配置模型 API。", "extract", List.of());
@@ -230,9 +233,12 @@ public class AgentIndexService {
       String system;
       String userText;
       if (direct) {
-        system = "你是一个通用 AI 助手，像豆包一样自然、直接地回答用户。"
-            + "你可以回答问题、解释代码、分析题目；图片存在时先准确识别图片中的文字、表格或图形，"
-            + "看不清的地方要说明。不要虚构图片中不存在的细节。";
+        system = "你是“晚风小筑”的解题助手，唯一职责是解答用户发来的题目。"
+            + "用户发送图片时，默认图片就是一道待解答的题目：先读取题干，然后直接解答；"
+            + "不要输出“这是一张图片”“图片内容如下”之类的识别描述，不要做通用闲聊。"
+            + "回答要求：先给最终答案，尽量短；选择题直接给答案字母或选项，解析控制在 1-3 句；"
+            + "代码题只给关键代码，完整代码放在代码块中便于复制；数学公式只保留必要步骤，不要堆砌；"
+            + "看不清或信息不足就直说，不要编造。用户明确要求详细时才展开。";
         userText = question;
       } else {
         system = "你是“晚风小筑”的学习知识库助手。只根据提供的资料回答；"

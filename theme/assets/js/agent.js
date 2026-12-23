@@ -61,6 +61,50 @@
     return html.replace(/<a /g, '<a target="_blank" rel="noopener noreferrer" ');
   }
 
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        resolve();
+      } catch (error) {
+        reject(error);
+      } finally {
+        area.remove();
+      }
+    });
+  }
+
+  function enhanceRich(element) {
+    if (!element) return;
+    element.querySelectorAll('pre').forEach((pre) => {
+      if (pre.querySelector('.ai-copy-code')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ai-copy-code';
+      button.textContent = '复制';
+      button.addEventListener('click', async () => {
+        const code = pre.querySelector('code');
+        try {
+          await copyText((code || pre).innerText);
+          button.textContent = '已复制';
+          window.setTimeout(() => { button.textContent = '复制'; }, 1200);
+        } catch (error) {
+          button.textContent = '复制失败';
+        }
+      });
+      pre.appendChild(button);
+    });
+  }
+
   function typesetMath(element) {
     const mathJax = window.MathJax;
     if (!mathJax || !mathJax.typesetPromise || !element) return;
@@ -93,6 +137,7 @@
     if (role === 'assistant' && !loading) {
       bubble.classList.add('is-rich');
       bubble.innerHTML = renderRich(text);
+      enhanceRich(bubble);
       typesetMath(bubble);
     } else {
       bubble.textContent = text || '';
@@ -115,7 +160,7 @@
     const question = String(input ? input.value : '').trim();
     if (busy || (!question && !imageData)) return;
     const outgoingImage = imageData;
-    const displayText = question || '请识别这张图片';
+    const displayText = question || '请解答这张图片中的题目';
     addMessage('user', displayText, outgoingImage);
     if (input) input.value = '';
     if (imageInput) imageInput.value = '';
@@ -134,6 +179,7 @@
       const data = await response.json();
       loading.classList.add('is-rich');
       loading.innerHTML = renderRich(data.answer || '暂时没有答案。');
+      enhanceRich(loading);
       typesetMath(loading);
       loading.classList.remove('ai-loading');
     } catch (error) {

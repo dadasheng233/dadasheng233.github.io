@@ -228,3 +228,19 @@ html, body {
 .ai-bubble.is-rich th,
 .ai-bubble.is-rich td { padding: 4px 7px; border: 1px solid #ddd; }
 .ai-bubble.is-rich mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+.ai-bubble.is-rich pre { position: relative; padding-right: 52px; }
+.ai-copy-code {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 3px 7px;
+  color: #ddd;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.ai-copy-code:hover { color: #fff; background: #555; }
