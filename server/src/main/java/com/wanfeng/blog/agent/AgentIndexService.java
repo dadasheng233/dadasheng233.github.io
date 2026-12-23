@@ -105,7 +105,7 @@ public class AgentIndexService {
     if (matches.isEmpty() && !hasImage) {
       return new ChatResponse("博客知识库里暂时没有找到直接相关的内容。可以换一个关键词再问。", "extract", List.of());
     }
-    String llmAnswer = callLlm(question, matches, imageData);
+    String llmAnswer = callLlm(question, matches, imageData, false);
     if (llmAnswer != null && !llmAnswer.isBlank()) {
       return new ChatResponse(llmAnswer, "llm", citations);
     }
@@ -195,7 +195,26 @@ public class AgentIndexService {
     return scored.stream().limit(TOP_K).toList();
   }
 
-  private String callLlm(String question, List<ScoredChunk> matches, String image) {
+  public ChatResponse directChat(String message, String image) {
+    String question = message == null ? "" : message.trim();
+    String imageData = normalizeImage(image);
+    if (question.isEmpty() && imageData == null) {
+      return new ChatResponse("请输入问题，或者上传一张图片。", "extract", List.of());
+    }
+    if (question.length() > 2000) {
+      question = question.substring(0, 2000);
+    }
+    if (!llmConfigured()) {
+      return new ChatResponse("服务器还没有配置模型 API。", "extract", List.of());
+    }
+    String answer = callLlm(question, List.of(), imageData, true);
+    if (answer == null || answer.isBlank()) {
+      return new ChatResponse("模型暂时不可用，请稍后再试。", "extract", List.of());
+    }
+    return new ChatResponse(answer, "llm", List.of());
+  }
+
+  private String callLlm(String question, List<ScoredChunk> matches, String image, boolean direct) {
     if (!llmConfigured()) {
       return null;
     }
@@ -208,11 +227,20 @@ public class AgentIndexService {
             .append(chunk.url).append(")\n")
             .append(chunk.text).append("\n\n");
       }
-      String system = "你是“晚风小筑”的学习知识库助手。只根据提供的资料回答；"
-          + "资料不足就明确说找不到；回答末尾用 [1][2] 标注引用；不要编造。"
-          + (image == null ? "" : "用户上传了图片：先准确识别图片中的题目、文字、表格或图形，"
-          + "再结合资料解答；看不清的部分要明确说明。");
-      String userText = "资料：\n" + context + "\n问题：" + question;
+      String system;
+      String userText;
+      if (direct) {
+        system = "你是一个通用 AI 助手，像豆包一样自然、直接地回答用户。"
+            + "你可以回答问题、解释代码、分析题目；图片存在时先准确识别图片中的文字、表格或图形，"
+            + "看不清的地方要说明。不要虚构图片中不存在的细节。";
+        userText = question;
+      } else {
+        system = "你是“晚风小筑”的学习知识库助手。只根据提供的资料回答；"
+            + "资料不足就明确说找不到；回答末尾用 [1][2] 标注引用；不要编造。"
+            + (image == null ? "" : "用户上传了图片：先准确识别图片中的题目、文字、表格或图形，"
+            + "再结合资料解答；看不清的部分要明确说明。");
+        userText = "资料：\n" + context + "\n问题：" + question;
+      }
       String model = image != null && llmVisionModel != null && !llmVisionModel.isBlank()
           ? llmVisionModel : llmModel;
       Map<String, Object> userMessage = new HashMap<>();

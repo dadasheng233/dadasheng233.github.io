@@ -5,18 +5,30 @@
   if (!root) return;
   const form = document.getElementById('agent-form');
   const input = document.getElementById('agent-input');
-  const messages = document.getElementById('agent-messages');
-  const status = document.getElementById('agent-status');
+  const messages = document.getElementById('ai-messages');
+  const status = document.getElementById('ai-status');
   const send = document.getElementById('agent-send');
   const imageInput = document.getElementById('agent-image');
-  const imageWrap = document.getElementById('agent-attachment');
-  const imagePreview = document.getElementById('agent-image-preview');
-  const imageRemove = document.getElementById('agent-image-remove');
+  const attachment = document.getElementById('ai-attachment');
+  const imagePreview = document.getElementById('ai-image-preview');
+  const imageRemove = document.getElementById('ai-image-remove');
+  const newChat = document.getElementById('ai-new');
+
   let imageData = '';
+  let busy = false;
+
+  function scrollBottom() {
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function clearEmpty() {
+    const empty = messages.querySelector('.ai-empty');
+    if (empty) empty.remove();
+  }
 
   function showAttachment() {
-    if (!imageWrap) return;
-    imageWrap.hidden = !imageData;
+    if (!attachment) return;
+    attachment.hidden = !imageData;
     if (imagePreview && imageData) imagePreview.src = imageData;
     if (imagePreview && !imageData) imagePreview.removeAttribute('src');
   }
@@ -39,103 +51,82 @@
     reader.readAsDataURL(file);
   }
 
-  function scrollBottom() {
-    messages.scrollTop = messages.scrollHeight;
-  }
-
-  function addMessage(role, text, citations, image) {
+  function addMessage(role, text, image, loading) {
+    clearEmpty();
     const item = document.createElement('div');
-    item.className = 'agent-message is-' + role;
-    const roleLabel = document.createElement('span');
-    roleLabel.className = 'agent-role';
-    roleLabel.textContent = role === 'user' ? '你' : '晚风小筑助手';
-    const bubble = document.createElement('div');
-    bubble.className = 'agent-bubble';
-    bubble.textContent = text || '';
-    item.append(roleLabel, bubble);
+    item.className = 'ai-message is-' + role;
+    const avatar = document.createElement('div');
+    avatar.className = 'ai-avatar';
+    avatar.textContent = role === 'user' ? '我' : 'AI';
+    const content = document.createElement('div');
+    content.className = 'ai-content';
     if (image) {
-      const preview = document.createElement('img');
-      preview.className = 'agent-message-image';
-      preview.src = image;
-      preview.alt = '上传的题目图片';
-      item.appendChild(preview);
+      const img = document.createElement('img');
+      img.className = 'ai-message-image';
+      img.src = image;
+      img.alt = '上传的图片';
+      content.appendChild(img);
     }
-
-    if (Array.isArray(citations) && citations.length) {
-      const list = document.createElement('div');
-      list.className = 'agent-citations';
-      citations.forEach((citation, index) => {
-        const link = document.createElement('a');
-        link.className = 'agent-citation';
-        link.href = citation.url || '#';
-        link.target = '_self';
-        link.textContent = (index + 1) + '. ' + (citation.title || '来源');
-        link.title = citation.snippet || '';
-        list.appendChild(link);
-      });
-      item.appendChild(list);
-    }
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-bubble' + (loading ? ' ai-loading' : '');
+    bubble.textContent = text || '';
+    content.appendChild(bubble);
+    item.append(avatar, content);
     messages.appendChild(item);
     scrollBottom();
     return bubble;
   }
 
-  async function ask(text, image) {
-    const question = String(text || '').trim();
-    if (!question && !image) return;
-    addMessage('user', question || '请识别这张图片中的题目', [], image);
+  function clearChat() {
+    messages.innerHTML = '<div class="ai-empty"><div><h1>有什么可以帮你？</h1><p>直接提问，或上传一张题目图片。</p></div></div>';
+    imageData = '';
+    if (imageInput) imageInput.value = '';
+    showAttachment();
+  }
+
+  async function sendMessage() {
+    const question = String(input ? input.value : '').trim();
+    if (busy || (!question && !imageData)) return;
+    const outgoingImage = imageData;
+    const displayText = question || '请识别这张图片';
+    addMessage('user', displayText, outgoingImage);
     if (input) input.value = '';
     if (imageInput) imageInput.value = '';
     imageData = '';
     showAttachment();
+    busy = true;
     if (send) send.disabled = true;
-    if (status) status.textContent = image ? '识别图片中…' : '思考中…';
-    const loading = addMessage('assistant', image ? '正在识别图片并检索知识库…' : '正在检索博客知识库…');
+    const loading = addMessage('assistant', outgoingImage ? '正在识别图片…' : '正在思考…', null, true);
     try {
       const response = await fetch('/api/agent/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: question, image: image || '' })
+        body: JSON.stringify({ message: question, image: outgoingImage, direct: true })
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       loading.textContent = data.answer || '暂时没有答案。';
-      const item = loading.closest('.agent-message');
-      if (item && Array.isArray(data.citations) && data.citations.length) {
-        const list = document.createElement('div');
-        list.className = 'agent-citations';
-        data.citations.forEach((citation, index) => {
-          const link = document.createElement('a');
-          link.className = 'agent-citation';
-          link.href = citation.url || '#';
-          link.target = '_self';
-          link.textContent = (index + 1) + '. ' + (citation.title || '来源');
-          link.title = citation.snippet || '';
-          list.appendChild(link);
-        });
-        item.appendChild(list);
-      }
-      if (status) status.textContent = data.mode === 'llm' ? '大模型回答' : '本地检索摘录';
-      scrollBottom();
+      loading.classList.remove('ai-loading');
     } catch (error) {
       loading.textContent = '请求失败：' + error.message;
-      loading.classList.add('agent-error');
-      if (status) status.textContent = '连接失败';
+      loading.classList.remove('ai-loading');
     } finally {
+      busy = false;
       if (send) send.disabled = false;
       if (input) input.focus();
+      scrollBottom();
     }
   }
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    ask(input ? input.value : '', imageData);
+    sendMessage();
   });
 
   input?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      ask(input.value, imageData);
+      sendMessage();
     }
   });
 
@@ -157,20 +148,17 @@
     event.preventDefault();
     chooseImage(file);
   });
-
-  root.querySelectorAll('[data-agent-suggest]').forEach((button) => {
-    button.addEventListener('click', () => ask(button.dataset.agentSuggest, ''));
-  });
+  newChat?.addEventListener('click', clearChat);
 
   fetch('/api/agent/status')
     .then((response) => response.json())
     .then((data) => {
       if (!status) return;
       status.textContent = data.llmConfigured
-        ? '已接入 LLM · ' + data.chunks + ' 个知识块 · 支持图片'
-        : '本地检索模式 · ' + data.chunks + ' 个知识块 · 图片需配置 LLM';
+        ? (data.visionModel || '模型已连接')
+        : '模型未配置';
     })
     .catch(() => {
-      if (status) status.textContent = '服务不可用';
+      if (status) status.textContent = '连接失败';
     });
 })();

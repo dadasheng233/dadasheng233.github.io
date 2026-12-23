@@ -37,7 +37,7 @@ public class AgentController {
     }
   }
 
-  public record ChatRequest(String message, String image) {
+  public record ChatRequest(String message, String image, Boolean direct) {
   }
 
   @GetMapping("/status")
@@ -50,6 +50,9 @@ public class AgentController {
       HttpServletRequest httpRequest) {
     if (!allowed(httpRequest.getRemoteAddr())) {
       return new AgentIndexService.ChatResponse("请求太频繁，请一分钟后再试。", "rate-limit", List.of());
+    }
+    if (request != null && Boolean.TRUE.equals(request.direct())) {
+      return indexService.directChat(request.message(), request.image());
     }
     return indexService.ask(request == null ? "" : request.message(),
         request == null ? null : request.image());

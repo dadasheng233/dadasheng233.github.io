@@ -1289,45 +1289,40 @@ const renderAgent = () => `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>小筑智答</title>
+  <title>AI 助手</title>
   <link rel="stylesheet" href="/assets/css/agent.css">
 </head>
 <body>
-  <header class="agent-top">
+  <header class="ai-top">
     <a href="/hub.html">← 返回中转</a>
-    <span class="agent-brand">小筑智答 · 博客知识库助手</span>
-    <span class="agent-badge" id="agent-status">正在读取索引…</span>
+    <span class="ai-brand">AI 助手</span>
+    <span class="ai-status" id="ai-status">连接中…</span>
+    <button class="ai-new" type="button" id="ai-new">新对话</button>
   </header>
-  <main class="agent-shell" id="agent-app">
-    <div class="agent-intro">
-      <h1>问博客里的内容</h1>
-      <p>检索文章、四级真题、单词、408 与软考实验室资料；回答会带来源引用。</p>
-    </div>
-    <div class="agent-messages" id="agent-messages">
-      <div class="agent-message is-assistant">
-        <span class="agent-role">晚风小筑助手</span>
-        <div class="agent-bubble">你好。可以问我：2009 下半年软件设计师下午第一题考什么？四级某个词怎么用？也可以上传或粘贴一张题目图片让我识别。</div>
+  <main class="ai-shell" id="agent-app">
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-empty">
+        <div>
+          <h1>有什么可以帮你？</h1>
+          <p>直接提问，或上传一张题目图片。</p>
+        </div>
       </div>
     </div>
-    <div class="agent-suggestions">
-      <button class="agent-suggestion" type="button" data-agent-suggest="2009 下半年软件设计师下午第一题考什么？">软考下午第一题</button>
-      <button class="agent-suggestion" type="button" data-agent-suggest="海明校验码的关系是什么？">海明校验码</button>
-      <button class="agent-suggestion" type="button" data-agent-suggest="搜索博客里的 Live2D">Live2D 文章</button>
-      <button class="agent-suggestion" type="button" data-agent-suggest="四级单词 sustainable 是什么意思？">查四级单词</button>
+    <div class="ai-composer-wrap">
+      <div class="ai-attachment" id="ai-attachment" hidden>
+        <img id="ai-image-preview" alt="待发送图片">
+        <button type="button" id="ai-image-remove" aria-label="移除图片">×</button>
+      </div>
+      <form class="ai-composer" id="agent-form">
+        <label class="ai-image-pick" title="上传图片">
+          +
+          <input id="agent-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </label>
+        <textarea id="agent-input" rows="1" placeholder="发消息，Enter 发送，Shift+Enter 换行…" spellcheck="false"></textarea>
+        <button class="ai-send" type="submit" id="agent-send">发送</button>
+      </form>
+      <p class="ai-note">免登录 · 支持图片识别 · 模型由服务器配置</p>
     </div>
-    <div class="agent-attachment" id="agent-attachment" hidden>
-      <img id="agent-image-preview" alt="待发送图片">
-      <button type="button" id="agent-image-remove" aria-label="移除图片">×</button>
-    </div>
-    <form class="agent-form" id="agent-form">
-      <label class="agent-image-pick" title="上传题目图片">
-        图片
-        <input id="agent-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-      </label>
-      <textarea id="agent-input" rows="2" placeholder="输入问题，Enter 发送；也可以上传/粘贴图片…" spellcheck="false"></textarea>
-      <button type="submit" id="agent-send">发送</button>
-    </form>
-    <p class="agent-note">配置视觉 LLM 后支持识别图片题目；未配置时仍可用本地检索。</p>
   </main>
   <script src="/assets/js/agent.js" defer></script>
 </body>
