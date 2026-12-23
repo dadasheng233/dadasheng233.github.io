@@ -188,3 +188,43 @@ html, body {
   .ai-content { max-width: 86%; }
   .ai-message { gap: 7px; }
 }
+
+.ai-bubble.is-rich {
+  white-space: normal;
+}
+.ai-bubble.is-rich p { margin: 0 0 10px; }
+.ai-bubble.is-rich p:last-child { margin-bottom: 0; }
+.ai-bubble.is-rich h1,
+.ai-bubble.is-rich h2,
+.ai-bubble.is-rich h3 { margin: 12px 0 7px; font-size: 16px; }
+.ai-bubble.is-rich ul,
+.ai-bubble.is-rich ol { margin: 6px 0 10px; padding-left: 22px; }
+.ai-bubble.is-rich li { margin: 3px 0; }
+.ai-bubble.is-rich pre {
+  margin: 8px 0 11px;
+  padding: 10px;
+  overflow-x: auto;
+  color: #eee;
+  background: #1f1f1f;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.ai-bubble.is-rich code {
+  padding: 1px 4px;
+  background: #f0f0ee;
+  border-radius: 3px;
+  font-family: Consolas, Monaco, "Courier New", monospace;
+  font-size: 12px;
+}
+.ai-bubble.is-rich pre code { padding: 0; color: inherit; background: transparent; }
+.ai-bubble.is-rich blockquote {
+  margin: 8px 0;
+  padding: 4px 10px;
+  color: #666;
+  border-left: 3px solid #ccc;
+}
+.ai-bubble.is-rich table { border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+.ai-bubble.is-rich th,
+.ai-bubble.is-rich td { padding: 4px 7px; border: 1px solid #ddd; }
+.ai-bubble.is-rich mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }

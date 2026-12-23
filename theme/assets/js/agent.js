@@ -51,6 +51,27 @@
     reader.readAsDataURL(file);
   }
 
+  function renderRich(text) {
+    const source = String(text || '');
+    if (!window.marked) return source;
+    let html = window.marked.parse(source, { breaks: true, gfm: true });
+    if (window.DOMPurify) {
+      html = window.DOMPurify.sanitize(html);
+    }
+    return html.replace(/<a /g, '<a target="_blank" rel="noopener noreferrer" ');
+  }
+
+  function typesetMath(element) {
+    const mathJax = window.MathJax;
+    if (!mathJax || !mathJax.typesetPromise || !element) return;
+    const run = () => mathJax.typesetPromise([element]).catch(() => {});
+    if (mathJax.startup && mathJax.startup.promise) {
+      mathJax.startup.promise.then(run).catch(() => {});
+    } else {
+      run();
+    }
+  }
+
   function addMessage(role, text, image, loading) {
     clearEmpty();
     const item = document.createElement('div');
@@ -69,7 +90,13 @@
     }
     const bubble = document.createElement('div');
     bubble.className = 'ai-bubble' + (loading ? ' ai-loading' : '');
-    bubble.textContent = text || '';
+    if (role === 'assistant' && !loading) {
+      bubble.classList.add('is-rich');
+      bubble.innerHTML = renderRich(text);
+      typesetMath(bubble);
+    } else {
+      bubble.textContent = text || '';
+    }
     content.appendChild(bubble);
     item.append(avatar, content);
     messages.appendChild(item);
@@ -105,7 +132,9 @@
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
-      loading.textContent = data.answer || '暂时没有答案。';
+      loading.classList.add('is-rich');
+      loading.innerHTML = renderRich(data.answer || '暂时没有答案。');
+      typesetMath(loading);
       loading.classList.remove('ai-loading');
     } catch (error) {
       loading.textContent = '请求失败：' + error.message;

@@ -1324,6 +1324,10 @@ const renderAgent = () => `<!doctype html>
       <p class="ai-note">免登录 · 支持图片识别 · 模型由服务器配置</p>
     </div>
   </main>
+  <script>window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] } };</script>
+  <script defer src="/assets/vendor/agent/marked.min.js"></script>
+  <script defer src="/assets/vendor/agent/purify.min.js"></script>
+  <script defer src="/assets/vendor/agent/tex-svg-full.js"></script>
   <script src="/assets/js/agent.js" defer></script>
 </body>
 </html>`;
