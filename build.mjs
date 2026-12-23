@@ -1306,7 +1306,7 @@ const renderAgent = () => `<!doctype html>
     <div class="agent-messages" id="agent-messages">
       <div class="agent-message is-assistant">
         <span class="agent-role">晚风小筑助手</span>
-        <div class="agent-bubble">你好。可以问我：2009 下半年软件设计师下午第一题考什么？四级某个词怎么用？博客里哪篇文章讲 Live2D？</div>
+        <div class="agent-bubble">你好。可以问我：2009 下半年软件设计师下午第一题考什么？四级某个词怎么用？也可以上传或粘贴一张题目图片让我识别。</div>
       </div>
     </div>
     <div class="agent-suggestions">
@@ -1315,11 +1315,19 @@ const renderAgent = () => `<!doctype html>
       <button class="agent-suggestion" type="button" data-agent-suggest="搜索博客里的 Live2D">Live2D 文章</button>
       <button class="agent-suggestion" type="button" data-agent-suggest="四级单词 sustainable 是什么意思？">查四级单词</button>
     </div>
+    <div class="agent-attachment" id="agent-attachment" hidden>
+      <img id="agent-image-preview" alt="待发送图片">
+      <button type="button" id="agent-image-remove" aria-label="移除图片">×</button>
+    </div>
     <form class="agent-form" id="agent-form">
-      <textarea id="agent-input" rows="2" placeholder="输入问题，Enter 发送，Shift+Enter 换行…" spellcheck="false"></textarea>
+      <label class="agent-image-pick" title="上传题目图片">
+        图片
+        <input id="agent-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      </label>
+      <textarea id="agent-input" rows="2" placeholder="输入问题，Enter 发送；也可以上传/粘贴图片…" spellcheck="false"></textarea>
       <button type="submit" id="agent-send">发送</button>
     </form>
-    <p class="agent-note">当前是可运行的检索版；配置 LLM 后会生成带引用的自然语言回答。</p>
+    <p class="agent-note">配置视觉 LLM 后支持识别图片题目；未配置时仍可用本地检索。</p>
   </main>
   <script src="/assets/js/agent.js" defer></script>
 </body>

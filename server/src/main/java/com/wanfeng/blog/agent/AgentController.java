@@ -17,7 +17,7 @@ public class AgentController {
     this.indexService = indexService;
   }
 
-  public record ChatRequest(String message) {
+  public record ChatRequest(String message, String image) {
   }
 
   @GetMapping("/status")
@@ -27,6 +27,7 @@ public class AgentController {
 
   @PostMapping("/chat")
   public AgentIndexService.ChatResponse chat(@RequestBody(required = false) ChatRequest request) {
-    return indexService.ask(request == null ? "" : request.message());
+    return indexService.ask(request == null ? "" : request.message(),
+        request == null ? null : request.image());
   }
 }

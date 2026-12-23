@@ -2,6 +2,7 @@ package com.wanfeng.blog.agent;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wanfeng.blog.common.ApiException;
 import com.wanfeng.blog.config.AppProperties;
 import java.io.IOException;
 import java.net.URI;
@@ -51,6 +52,9 @@ public class AgentIndexService {
   @Value("${app.agent.llm-model:deepseek-chat}")
   private String llmModel;
 
+  @Value("${app.agent.llm-vision-model:}")
+  private String llmVisionModel;
+
   private final List<Chunk> chunks = new ArrayList<>();
   private final Map<String, Integer> documentFrequency = new HashMap<>();
   private volatile boolean loaded;
@@ -71,24 +75,42 @@ public class AgentIndexService {
   }
 
   public ChatResponse ask(String message) {
+    return ask(message, null);
+  }
+
+  public ChatResponse ask(String message, String image) {
     String question = message == null ? "" : message.trim();
-    if (question.isEmpty()) {
-      return new ChatResponse("先输入你想问的内容。", "extract", List.of());
+    boolean textProvided = !question.isEmpty();
+    String imageData = normalizeImage(image);
+    boolean hasImage = imageData != null;
+    if (question.isEmpty() && !hasImage) {
+      return new ChatResponse("先输入你想问的内容，或者上传一张题目图片。", "extract", List.of());
     }
     if (question.length() > 800) {
       question = question.substring(0, 800);
     }
+    if (question.isEmpty()) {
+      question = "请识别图片中的题目，并给出解题思路。";
+    }
     ensureLoaded();
-    List<ScoredChunk> matches = search(question);
+    List<ScoredChunk> matches = textProvided ? search(question) : List.of();
     List<Citation> citations = matches.stream()
         .map(this::citation)
         .toList();
-    if (matches.isEmpty()) {
+    if (hasImage && !llmConfigured()) {
+      return new ChatResponse(
+          "当前没有配置视觉大模型，图片识别暂时不可用。请在服务器配置 AGENT_LLM_API_KEY、AGENT_LLM_BASE_URL 和视觉模型后再试。",
+          "extract", List.of());
+    }
+    if (matches.isEmpty() && !hasImage) {
       return new ChatResponse("博客知识库里暂时没有找到直接相关的内容。可以换一个关键词再问。", "extract", List.of());
     }
-    String llmAnswer = callLlm(question, matches);
+    String llmAnswer = callLlm(question, matches, imageData);
     if (llmAnswer != null && !llmAnswer.isBlank()) {
       return new ChatResponse(llmAnswer, "llm", citations);
+    }
+    if (hasImage) {
+      return new ChatResponse("视觉模型暂时不可用，未能识别这张图片。", "extract", citations);
     }
     StringBuilder answer = new StringBuilder("我在博客知识库里找到这些相关内容：\n\n");
     for (int i = 0; i < matches.size(); i++) {
@@ -102,13 +124,31 @@ public class AgentIndexService {
     return new ChatResponse(answer.toString().trim(), "extract", citations);
   }
 
+  private boolean llmConfigured() {
+    return llmApiKey != null && !llmApiKey.isBlank()
+        && llmBaseUrl != null && !llmBaseUrl.isBlank();
+  }
+
+  private String normalizeImage(String image) {
+    if (image == null || image.isBlank()) return null;
+    String value = image.trim();
+    if (value.length() > 8_000_000) {
+      throw ApiException.badRequest("图片太大，请压缩到 5MB 以内");
+    }
+    if (!value.matches("(?s)^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\\r\\n]+$")) {
+      throw ApiException.badRequest("只支持 PNG、JPEG、WebP、GIF 图片");
+    }
+    return value;
+  }
+
   public Map<String, Object> status() {
     ensureLoaded();
     Map<String, Object> result = new HashMap<>();
     result.put("chunks", chunks.size());
-    result.put("llmConfigured", llmApiKey != null && !llmApiKey.isBlank()
-        && llmBaseUrl != null && !llmBaseUrl.isBlank());
-    result.put("mode", result.get("llmConfigured") == Boolean.TRUE ? "llm" : "local-extract");
+    result.put("llmConfigured", llmConfigured());
+    result.put("visionModel", llmVisionModel == null || llmVisionModel.isBlank()
+        ? llmModel : llmVisionModel);
+    result.put("mode", llmConfigured() ? "llm" : "local-extract");
     result.put("sources", "posts + papers + words + software-designer + afternoon-lab");
     return result;
   }
@@ -155,8 +195,8 @@ public class AgentIndexService {
     return scored.stream().limit(TOP_K).toList();
   }
 
-  private String callLlm(String question, List<ScoredChunk> matches) {
-    if (llmApiKey == null || llmApiKey.isBlank() || llmBaseUrl == null || llmBaseUrl.isBlank()) {
+  private String callLlm(String question, List<ScoredChunk> matches, String image) {
+    if (!llmConfigured()) {
       return null;
     }
     try {
@@ -169,14 +209,28 @@ public class AgentIndexService {
             .append(chunk.text).append("\n\n");
       }
       String system = "你是“晚风小筑”的学习知识库助手。只根据提供的资料回答；"
-          + "资料不足就明确说找不到；回答末尾用 [1][2] 标注引用；不要编造。";
-      String user = "资料：\n" + context + "\n问题：" + question;
-      Map<String, Object> body = Map.of(
-          "model", llmModel,
-          "temperature", 0.2,
-          "messages", List.of(
-              Map.of("role", "system", "content", system),
-              Map.of("role", "user", "content", user)));
+          + "资料不足就明确说找不到；回答末尾用 [1][2] 标注引用；不要编造。"
+          + (image == null ? "" : "用户上传了图片：先准确识别图片中的题目、文字、表格或图形，"
+          + "再结合资料解答；看不清的部分要明确说明。");
+      String userText = "资料：\n" + context + "\n问题：" + question;
+      String model = image != null && llmVisionModel != null && !llmVisionModel.isBlank()
+          ? llmVisionModel : llmModel;
+      Map<String, Object> userMessage = new HashMap<>();
+      userMessage.put("role", "user");
+      if (image == null) {
+        userMessage.put("content", userText);
+      } else {
+        List<Map<String, Object>> content = new ArrayList<>();
+        content.add(Map.of("type", "text", "text", userText));
+        content.add(Map.of("type", "image_url", "image_url", Map.of("url", image)));
+        userMessage.put("content", content);
+      }
+      Map<String, Object> body = new HashMap<>();
+      body.put("model", model);
+      body.put("temperature", 0.2);
+      body.put("messages", List.of(
+          Map.of("role", "system", "content", system),
+          userMessage));
       String endpoint = llmBaseUrl.trim();
       if (endpoint.endsWith("/")) endpoint = endpoint.substring(0, endpoint.length() - 1);
       if (!endpoint.endsWith("/chat/completions")) endpoint += "/chat/completions";
