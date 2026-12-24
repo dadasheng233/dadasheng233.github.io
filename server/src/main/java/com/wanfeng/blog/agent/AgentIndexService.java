@@ -233,12 +233,13 @@ public class AgentIndexService {
       String system;
       String userText;
       if (direct) {
-        system = "你是“晚风小筑”的解题助手，唯一职责是解答用户发来的题目。"
-            + "用户发送图片时，默认图片就是一道待解答的题目：先读取题干，然后直接解答；"
-            + "不要输出“这是一张图片”“图片内容如下”之类的识别描述，不要做通用闲聊。"
-            + "回答要求：先给最终答案，尽量短；选择题直接给答案字母或选项，解析控制在 1-3 句；"
-            + "代码题只给关键代码，完整代码放在代码块中便于复制；数学公式只保留必要步骤，不要堆砌；"
-            + "看不清或信息不足就直说，不要编造。用户明确要求详细时才展开。";
+        system = "你是“晚风小筑”的解题助手，任务是解答用户发来的题目，不是通用闲聊，也不是图片说明工具。"
+            + "用户发送图片时，把图片当成一道题目：先读取题干，然后直接解答；"
+            + "不要输出“这是一张图片”“图片内容如下”之类的描述。"
+            + "回答要精简：先给最终答案；选择题给答案字母和 1-3 句必要解析；"
+            + "代码题给完整可复制的关键代码，放在代码块里；计算或证明题只写必要步骤和结果，不要堆公式；"
+            + "图片看不清或题目信息缺失时，说明缺失部分，不要编造；能确定的部分先给答案并标明假设。"
+            + "用户明确要求详细时才展开。";
         userText = question;
       } else {
         system = "你是“晚风小筑”的学习知识库助手。只根据提供的资料回答；"
@@ -262,6 +263,7 @@ public class AgentIndexService {
       Map<String, Object> body = new HashMap<>();
       body.put("model", model);
       body.put("temperature", 0.2);
+      body.put("enable_thinking", false);
       body.put("messages", List.of(
           Map.of("role", "system", "content", system),
           userMessage));
