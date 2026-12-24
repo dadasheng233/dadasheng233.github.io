@@ -70,6 +70,9 @@ public class AgentIndexService {
   public record ChatResponse(String answer, String mode, List<Citation> citations) {
   }
 
+  public record HistoryMessage(String role, String content, String image) {
+  }
+
   private record Chunk(String title, String url, String type, Integer page, String text,
                        Map<String, Integer> terms, int length) {
   }
@@ -105,7 +108,7 @@ public class AgentIndexService {
     if (matches.isEmpty() && !hasImage) {
       return new ChatResponse("博客知识库里暂时没有找到直接相关的内容。可以换一个关键词再问。", "extract", List.of());
     }
-    String llmAnswer = callLlm(question, matches, imageData, false);
+    String llmAnswer = callLlm(question, matches, imageData, false, List.of());
     if (llmAnswer != null && !llmAnswer.isBlank()) {
       return new ChatResponse(llmAnswer, "llm", citations);
     }
@@ -196,6 +199,10 @@ public class AgentIndexService {
   }
 
   public ChatResponse directChat(String message, String image) {
+    return directChat(message, image, List.of());
+  }
+
+  public ChatResponse directChat(String message, String image, List<HistoryMessage> history) {
     String question = message == null ? "" : message.trim();
     String imageData = normalizeImage(image);
     if (question.isEmpty() && imageData == null) {
@@ -210,14 +217,15 @@ public class AgentIndexService {
     if (!llmConfigured()) {
       return new ChatResponse("服务器还没有配置模型 API。", "extract", List.of());
     }
-    String answer = callLlm(question, List.of(), imageData, true);
+    String answer = callLlm(question, List.of(), imageData, true, history);
     if (answer == null || answer.isBlank()) {
       return new ChatResponse("模型暂时不可用，请稍后再试。", "extract", List.of());
     }
     return new ChatResponse(answer, "llm", List.of());
   }
 
-  private String callLlm(String question, List<ScoredChunk> matches, String image, boolean direct) {
+  private String callLlm(String question, List<ScoredChunk> matches, String image,
+                         boolean direct, List<HistoryMessage> history) {
     if (!llmConfigured()) {
       return null;
     }
@@ -238,6 +246,7 @@ public class AgentIndexService {
             + "不要输出“这是一张图片”“图片内容如下”之类的描述。"
             + "回答要精简：先给最终答案；选择题给答案字母和 1-3 句必要解析；"
             + "代码题给完整可复制的关键代码，放在代码块里；计算或证明题只写必要步骤和结果，不要堆公式；"
+            + "结合对话历史理解上下文；用户只发“代码”“继续”等短指令时，默认指上一题，不要要求用户重复题目。"
             + "图片看不清或题目信息缺失时，说明缺失部分，不要编造；能确定的部分先给答案并标明假设。"
             + "用户明确要求详细时才展开。";
         userText = question;
@@ -264,9 +273,40 @@ public class AgentIndexService {
       body.put("model", model);
       body.put("temperature", 0.2);
       body.put("enable_thinking", false);
-      body.put("messages", List.of(
-          Map.of("role", "system", "content", system),
-          userMessage));
+      List<Map<String, Object>> messages = new ArrayList<>();
+      messages.add(Map.of("role", "system", "content", system));
+      if (history != null && !history.isEmpty()) {
+        List<HistoryMessage> recent = history.size() > 10
+            ? history.subList(history.size() - 10, history.size()) : history;
+        for (HistoryMessage item : recent) {
+          if (item == null || item.content() == null) continue;
+          String role = "assistant".equals(item.role()) ? "assistant" : "user";
+          String content = item.content().trim();
+          if (content.isEmpty()) continue;
+          if (content.length() > 4000) content = content.substring(0, 4000);
+          Map<String, Object> historical = new HashMap<>();
+          historical.put("role", role);
+          String historicalImage = null;
+          if ("user".equals(role) && item.image() != null && !item.image().isBlank()) {
+            try {
+              historicalImage = normalizeImage(item.image());
+            } catch (RuntimeException ignored) {
+              historicalImage = null;
+            }
+          }
+          if (historicalImage == null) {
+            historical.put("content", content);
+          } else {
+            List<Map<String, Object>> contentParts = new ArrayList<>();
+            contentParts.add(Map.of("type", "text", "text", content));
+            contentParts.add(Map.of("type", "image_url", "image_url", Map.of("url", historicalImage)));
+            historical.put("content", contentParts);
+          }
+          messages.add(historical);
+        }
+      }
+      messages.add(userMessage);
+      body.put("messages", messages);
       String endpoint = llmBaseUrl.trim();
       if (endpoint.endsWith("/")) endpoint = endpoint.substring(0, endpoint.length() - 1);
       if (!endpoint.endsWith("/chat/completions")) endpoint += "/chat/completions";

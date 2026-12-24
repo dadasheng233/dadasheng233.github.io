@@ -16,6 +16,25 @@
 
   let imageData = '';
   let busy = false;
+  let history = [];
+
+  function historyPayload(currentImage) {
+    const recent = history.slice(-8);
+    let lastImageIndex = -1;
+    if (!currentImage) {
+      for (let i = recent.length - 1; i >= 0; i--) {
+        if (recent[i].role === 'user' && recent[i].image) {
+          lastImageIndex = i;
+          break;
+        }
+      }
+    }
+    return recent.map((item, index) => {
+      const entry = { role: item.role, content: item.content || '' };
+      if (index === lastImageIndex) entry.image = item.image;
+      return entry;
+    });
+  }
 
   function scrollBottom() {
     messages.scrollTop = messages.scrollHeight;
@@ -150,8 +169,9 @@
   }
 
   function clearChat() {
-    messages.innerHTML = '<div class="ai-empty"><div><h1>有什么可以帮你？</h1><p>直接提问，或上传一张题目图片。</p></div></div>';
+    messages.innerHTML = '<div class="ai-empty"><div><h1>有什么题目要解答？</h1><p>直接输入题目，或上传一张题目图片。</p></div></div>';
     imageData = '';
+    history = [];
     if (imageInput) imageInput.value = '';
     showAttachment();
   }
@@ -161,6 +181,7 @@
     if (busy || (!question && !imageData)) return;
     const outgoingImage = imageData;
     const displayText = question || '请解答这张图片中的题目';
+    const priorHistory = historyPayload(outgoingImage);
     addMessage('user', displayText, outgoingImage);
     if (input) input.value = '';
     if (imageInput) imageInput.value = '';
@@ -173,10 +194,18 @@
       const response = await fetch('/api/agent/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: question, image: outgoingImage, direct: true })
+        body: JSON.stringify({
+          message: question,
+          image: outgoingImage,
+          direct: true,
+          history: priorHistory
+        })
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
+      history.push({ role: 'user', content: displayText, image: outgoingImage });
+      history.push({ role: 'assistant', content: data.answer || '' });
+      if (history.length > 12) history = history.slice(-12);
       loading.classList.add('is-rich');
       loading.innerHTML = renderRich(data.answer || '暂时没有答案。');
       enhanceRich(loading);
